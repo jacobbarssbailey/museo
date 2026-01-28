@@ -1,0 +1,33 @@
+{
+  "name": "museo-bot",
+  "version": "1.0.0",
+  "description": "A Bluesky bot that posts random items from the Metropolitan Museum of Art collection",
+  "main": "dist/index.js",
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc --watch",
+    "start": "node dist/index.js",
+    "dev": "npm run build && node-env-run dist/index.js",
+    "dev:dry-run": "npm run build && node-env-run dist/index.js -- --dry-run",
+    "lint": "eslint . --ext .ts",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": ["bluesky", "bot", "met", "museum", "art"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@atproto/api": "^0.13.18",
+    "@anthropic-ai/sdk": "^0.32.1",
+    "sharp": "^0.33.5",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "@typescript-eslint/eslint-plugin": "^8.19.1",
+    "@typescript-eslint/parser": "^8.19.1",
+    "eslint": "^9.18.0",
+    "node-env-run": "^4.0.2",
+    "typescript": "^5.7.2"
+  }
+}

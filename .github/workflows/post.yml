@@ -2,8 +2,8 @@ name: Post from Met Collection
 
 on:
   schedule:
-    # Run every 90 minutes
-    - cron: '*/90 * * * *'
+    # Run every 2 hrs minutes
+    - cron: '0 */2 * * *'
 
   # Allow manual triggering from Actions tab
   workflow_dispatch:

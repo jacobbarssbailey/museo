@@ -6,6 +6,7 @@ A Bluesky bot that posts random artworks from the Metropolitan Museum of Art's c
 
 - Posts random artworks from the Met's 400,000+ item collection
 - Only selects items with high-quality images
+- Posts multiple images when available for an artwork
 - Includes artwork metadata (title, artist, date, medium, culture)
 - Links back to the Met's website for each piece
 - Optional AI-generated alt text using Claude API
@@ -77,12 +78,12 @@ npm start
 ## How It Works
 
 1. **Random Selection**: The bot queries the Met's Collection API for objects with images, then randomly selects one
-2. **Image Download**: Downloads the high-resolution image from the Met's servers
+2. **Image Download**: Downloads the high-resolution image from the Met's servers, plus any additional images if available
 3. **Alt Text Generation**:
    - If Claude API is configured: Generates descriptive alt text analyzing the artwork
    - Otherwise: Uses metadata (title, artist, medium) as alt text
 4. **Post Formatting**: Creates a post with the artwork's metadata and a link to the Met's page
-5. **Publishing**: Uploads the image and posts to Bluesky
+5. **Publishing**: Uploads all images and posts to Bluesky
 
 ## Configuration
 

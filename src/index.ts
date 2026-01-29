@@ -16,16 +16,30 @@ async function generatePost(): Promise<PostWithImage> {
   console.log("Fetching random Met object...");
   const metObject = await metAPI.getRandomObjectWithImage();
 
-  // Download the image
-  console.log("Downloading image...");
-  let imageBuffer = await metAPI.downloadImage(metObject.primaryImage);
+  // Collect up to 4 image URLs (primary + additional)
+  const imageUrls: string[] = [metObject.primaryImage];
+  if (metObject.additionalImages && metObject.additionalImages.length > 0) {
+    // Add up to 3 additional images (for a total of 4)
+    const additionalCount = Math.min(3, metObject.additionalImages.length);
+    imageUrls.push(...metObject.additionalImages.slice(0, additionalCount));
+    console.log(`Found ${metObject.additionalImages.length} additional images, using ${additionalCount}`);
+  }
 
-  // Optimize image for Bluesky
-  console.log("Optimizing image...");
-  imageBuffer = await imageOptimizer.optimize(imageBuffer);
+  console.log(`Downloading ${imageUrls.length} image(s)...`);
 
-  // Generate alt text
-  const altText = await altTextGenerator.generate(imageBuffer, metObject);
+  // Download and optimize all images
+  const imageBuffers: Buffer[] = [];
+  for (let i = 0; i < imageUrls.length; i++) {
+    console.log(`Downloading image ${i + 1}/${imageUrls.length}...`);
+    const rawBuffer = await metAPI.downloadImage(imageUrls[i]);
+
+    console.log(`Optimizing image ${i + 1}/${imageUrls.length}...`);
+    const optimizedBuffer = await imageOptimizer.optimize(rawBuffer);
+    imageBuffers.push(optimizedBuffer);
+  }
+
+  // Generate alt text (use first image for Claude analysis)
+  const altText = await altTextGenerator.generate(imageBuffers[0], metObject);
 
   // Format post text
   let postText = postFormatter.format(metObject);
@@ -38,7 +52,7 @@ async function generatePost(): Promise<PostWithImage> {
 
   return {
     text: postText,
-    image: imageBuffer,
+    images: imageBuffers,
     altText,
   };
 }

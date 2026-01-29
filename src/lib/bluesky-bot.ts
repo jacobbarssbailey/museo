@@ -3,7 +3,7 @@ import type { Config } from "./config.js";
 
 export interface PostWithImage {
   text: string;
-  image: Buffer;
+  images: Buffer[];
   altText: string;
 }
 
@@ -48,14 +48,16 @@ export class BlueskyBot {
   }
 
   /**
-   * Post text with an image to Bluesky
-   * @param post Post content with image
+   * Post text with images to Bluesky
+   * @param post Post content with images
    */
   async postWithImage(post: PostWithImage): Promise<void> {
-    console.log("Uploading image...");
-    const imageEmbed = await this.uploadImage(post.image, post.altText);
+    console.log(`Uploading ${post.images.length} image(s)...`);
+    const imageEmbeds = await Promise.all(
+      post.images.map((img) => this.uploadImage(img, post.altText))
+    );
 
-    console.log("Creating post with text and image...");
+    console.log("Creating post with text and images...");
     const rt = new RichText({ text: post.text });
     await rt.detectFacets(this.agent);
 
@@ -65,7 +67,7 @@ export class BlueskyBot {
       facets: rt.facets,
       embed: {
         $type: "app.bsky.embed.images",
-        images: [imageEmbed],
+        images: imageEmbeds,
       },
       createdAt: new Date().toISOString(),
     };
@@ -97,7 +99,10 @@ export class BlueskyBot {
         console.log(post.text);
         console.log("\nAlt text:");
         console.log(post.altText);
-        console.log("\nImage size:", post.image.length, "bytes");
+        console.log(`\nImages: ${post.images.length}`);
+        post.images.forEach((img, i) => {
+          console.log(`  Image ${i + 1} size: ${img.length} bytes`);
+        });
         console.log("===================\n");
       } else {
         await bot.postWithImage(post);

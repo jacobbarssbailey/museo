@@ -9,39 +9,32 @@ export class PostFormatter {
   format(metObject: MetObject): string {
     const lines: string[] = [];
 
-    // Title (in quotes if present)
+    // Title (no quotes)
     if (metObject.title) {
-      lines.push(`"${metObject.title}"`);
+      lines.push(metObject.title);
     }
 
-    // Artist and date on same line
-    const artistDateParts: string[] = [];
+    // Culture
+    if (metObject.culture) {
+      lines.push(metObject.culture);
+    }
+
+    // Artist
     if (metObject.artistDisplayName) {
-      artistDateParts.push(metObject.artistDisplayName);
+      lines.push(metObject.artistDisplayName);
     }
+
+    // Date
     if (metObject.objectDate) {
-      artistDateParts.push(metObject.objectDate);
-    }
-    if (artistDateParts.length > 0) {
-      lines.push(artistDateParts.join(", "));
-    }
-
-    // Medium
-    if (metObject.medium) {
-      lines.push(metObject.medium);
-    }
-
-    // Culture (if present and not redundant with artist nationality)
-    if (metObject.culture && metObject.culture !== metObject.artistNationality) {
-      lines.push(`Culture: ${metObject.culture}`);
+      lines.push(metObject.objectDate);
     }
 
     // Add blank line before link
     lines.push("");
 
-    // Link to Met page
+    // Link to Met page (just the URL)
     if (metObject.objectURL) {
-      lines.push(`View at the Met: ${metObject.objectURL}`);
+      lines.push(metObject.objectURL);
     }
 
     return lines.join("\n");
